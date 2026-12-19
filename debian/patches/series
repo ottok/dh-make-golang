@@ -1,0 +1,4 @@
+0001-Use-DEP-14-branch-names-debian-latest-and-upstream-l.patch
+0002-Always-call-upstream-git-remote-upstreamvcs.patch
+0003-Append-ds-suffix-to-upstream-version-when-repacking.patch
+0004-Use-pristine-tar-and-wrap-and-sort-ast-by-default.patch

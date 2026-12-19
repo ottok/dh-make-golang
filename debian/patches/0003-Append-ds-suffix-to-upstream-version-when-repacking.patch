@@ -1,0 +1,53 @@
+From: aviralgarg05 <gargaviral99@gmail.com>
+Date: Sat, 19 Dec 2026 16:00:22 +0000
+Subject: Append +ds suffix to upstream version when repacking
+
+When vendorDirs or Godeps are detected, append the +ds suffix to the
+upstream version. This ensures consistency between the generated
+debian/changelog, debian/watch, and orig tarball naming.
+
+The +ds suffix (without digit) follows the Lintian anticipated-repack-count
+recommendation and aligns with uscan defaults.
+
+Fixes: #141
+---
+ make.go     | 5 +++++
+ template.go | 8 ++++----
+ 2 files changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/make.go b/make.go
+index 7d852e3..bc246a3 100644
+--- a/make.go
++++ b/make.go
+@@ -936,6 +936,11 @@ func execMake(args []string, usage func()) {
+ 		log.Fatalf("Could not create a tarball of the upstream source: %v\n", err)
+ 	}
+ 
++	// vendorDirs refers to the upstream vendor/ directory which is automatically excluded during repack.
++	if len(u.vendorDirs) > 0 || u.hasGodeps {
++		u.version += "+ds"
++	}
++
+ 	if pkgType == typeGuess {
+ 		if u.firstMain != "" {
+ 			log.Printf("Assuming you are packaging a program (because %q defines a main package), use -type to override\n", u.firstMain)
+diff --git a/template.go b/template.go
+index 1a6a634..2d3060f 100644
+--- a/template.go
++++ b/template.go
+@@ -440,11 +440,11 @@ func writeDebianWatch(dir, gopkg, debsrc string, hasRelease bool, repack bool) e
+ 		fmt.Fprintf(f, "#Dist: https://github.com/%s/%s\n", owner, repo)
+ 	}
+ 
+-	// If upstream release was repacked, use suffix '+ds1' to continue the Go
+-	// team's historical convention in suffix naming
++	// If upstream release was repacked, use suffix '+ds' to follow the
++	// Lintian anticipated-repack-count recommendation and uscan defaults.
+ 	if repack {
+-		log.Printf("Setting debian/watch to repack with suffix +ds1")
+-		fmt.Fprint(f, "Repack-Suffix: +ds1\n")
++		log.Printf("Setting debian/watch to repack with suffix +ds")
++		fmt.Fprint(f, "Repack-Suffix: +ds\n")
+ 		fmt.Fprint(f, "DVersion-Mangle: auto\n")
+ 	}
+ 

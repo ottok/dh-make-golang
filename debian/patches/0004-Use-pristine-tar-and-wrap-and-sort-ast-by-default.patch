@@ -1,0 +1,39 @@
+From: =?utf-8?b?T3R0byBLZWvDpGzDpGluZW4=?= <otto@debian.org>
+Date: Sat, 19 Dec 2026 16:01:02 +0000
+Subject: Use pristine-tar and wrap-and-sort ast by default
+
+DEP-14 branch names and upstream Git history were already enabled by
+default. Enable pristine-tar and select wrap-and-sort "ast" mode so the
+standard packaging workflow no longer needs these flags.
+---
+ make.go | 10 +++-------
+ 1 file changed, 3 insertions(+), 7 deletions(-)
+
+diff --git a/make.go b/make.go
+index bc246a3..0bb1fcf 100644
+--- a/make.go
++++ b/make.go
+@@ -777,12 +777,8 @@ func execMake(args []string, usage func()) {
+ 	var pristineTar bool
+ 	fs.BoolVar(&pristineTar,
+ 		"pristine-tar",
+-		false,
+-		"Keep using a pristine-tar branch as in the old workflow.\n"+
+-			"Discouraged, see \"pristine-tar considered harmful\"\n"+
+-			"https://michael.stapelberg.ch/posts/2018-01-28-pristine-tar/\n"+
+-			"and the \"Drop pristine-tar branches\" section at\n"+
+-			"https://go-team.pages.debian.net/workflow-changes.html")
++		true,
++		"Use a pristine-tar branch to exactly reproduce orig tarballs.")
+ 
+ 	var forcePrerelease bool
+ 	fs.BoolVar(&forcePrerelease,
+@@ -816,7 +812,7 @@ func execMake(args []string, usage func()) {
+ 
+ 	fs.StringVar(&wrapAndSort,
+ 		"wrap-and-sort",
+-		"at",
++		"ast",
+ 		"Set how the various multi-line fields in debian/control are formatted.\n"+
+ 			"Valid values are \"a\", \"at\" and \"ast\", see wrap-and-sort(1) man page\n"+
+ 			"for more information.")
